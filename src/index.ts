@@ -16,7 +16,6 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
-app.use(auth);
 
 mongoose.connect(process.env.MONGO_URI!)
 
@@ -74,26 +73,28 @@ app.post('/api/v1/signin', async (req,res) =>{
 });
 
 app.post('/api/v1/content', auth, async (req,res) =>{
-    const userId = req.userId as string;
     const link = req.body.link as string;
     const type = req.body.type as string;
     const title = req.body.title as string;
     const tags = req.body.tags as string[];
 
-    const content = await Content.create(
-        {
-            link: link,
-            type: type,
-            title: title,
-            tags: tags,
-            userId: userId
-        }
-    )
+    await Content.create({
+        link: link,
+        type: type,
+        title: title,
+        tags: tags,
+        // @ts-ignore
+        userId: req.userId
+    })
+
+    res.json({
+        message: "Content Created"
+    })
 
 });
 
 app.get('/api/v1/content', auth, (req,res) =>{
-
+    
 });
 
 app.delete('/api/v1/document', auth, (req,res) => {

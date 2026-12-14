@@ -9,7 +9,7 @@ function auth(
     next:express.NextFunction
 ){
     try{
-        const token: string = req.headers.token as string;
+        const token = req.headers.token as string;
         if(!token){
             return res.status(403).json({
                 message: "No Token Provided"
@@ -17,11 +17,8 @@ function auth(
         }
         const decoded = jwt.verify(token, process.env.JWT_SECRET!);
 
-        if(
-            typeof decoded === 'object' && 
-            decoded !== null &&
-            typeof decoded.id === 'string'
-        ){
+        if(decoded){
+            //@ts-ignore
             req.userId = decoded.id;
             next();
         }else{
@@ -36,4 +33,4 @@ function auth(
     }
 }
 
-export default auth;    
+export default auth;
