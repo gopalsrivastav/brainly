@@ -23,7 +23,7 @@ mongoose.connect(process.env.MONGO_URI!)
 app.post('/api/v1/signup', async (req, res) => {
     const requiredBody = z.object({
         username: z.string().min(2).max(100),
-        password: z.string().min(6).max(10),
+        password: z.string().min(2).max(10),
     })
     const parsedBody = requiredBody.safeParse(req.body);
     if(!parsedBody.success){
@@ -93,11 +93,25 @@ app.post('/api/v1/content', auth, async (req,res) =>{
 
 });
 
-app.get('/api/v1/content', auth, (req,res) =>{
-    
+app.get('/api/v1/content', auth, async (req,res) =>{
+    // @ts-ignore
+    const userId = req.userId;
+    const content = await Content.find({
+        userId: userId
+    }).populate('userId', 'username');
+    res.json({
+        content 
+    })
 });
 
-app.delete('/api/v1/document', auth, (req,res) => {
+app.delete('/api/v1/content', auth, async (req,res) => {
+    const constentId = req.body.contentId;
+
+    await Content.deleteOne({
+        _id: constentId,
+        // @ts-ignore
+        userId: req.userId
+    });
 
 });
 
